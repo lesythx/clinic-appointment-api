@@ -1,29 +1,27 @@
-# Clinic Appointment API
+## Authentication
 
-This project is a simple Clinic Appointment API built using FastAPI and Docker.
+This API uses simple bearer token authentication to protect appointment endpoints.
 
-## Labaratory Context
+**Login**
+- `POST /login` — public endpoint, accepts username/password and returns the access token.
 
-This project was developed in an offline Windows 11 laboratory environment.
+**Protected Endpoints** (require `Authorization: Bearer clinic-secret-token`)
+- `GET /me`
+- `GET /appointments`
+- `GET /appointments/{appointment_id}`
+- `POST /appointments`
+- `PUT /appointments/{appointment_id}`
+- `DELETE /appointments/{appointment_id}`
 
-Python was not installed directly on the computer. The application was executed using Docker and prebuilt Docker image named clinic-fastapi-base:1.0.
+**Educational Limitation**
+This setup uses a single hardcoded username, password, and token for learning purposes only. It has no password hashing, no token expiration, no database-backed users, and no HTTPS. A production system would require all of these plus proper access control.
 
-## Features
+**Logout**
 
-- Create clinic appointments
-- View all appointments
-- View one appointment
-- Update appointment details
-- Cancel appointments
+There is no real logout endpoint in this API because the server doesn't track sessions. Instead, it only checks whether a token matches a known valid value. Since the token isn't stored anywhere server-side, there's nothing to "invalidate", the client only simply discards the token, but the token itself would still technically work if presented again.
 
-# Technologies Used
-- Python
-- FastAPI
-- Docker
-- Git
+In a production system, logout is typically handled in one of these ways:
 
-## How to Run
-docker compose up --build
-
-
-Open http://localhost:8000/docs.
+- **Token expiration**: tokens (e.g. JWTs) are issued with a short lifespan, so even without an explicit logout they stop working automatically.
+- **Server-side token revocation**: tokens are tracked in a database or cache (e.g. Redis), and logout deletes or blacklists the token so it's rejected on future requests.
+- **Refresh token rotation**: short-lived access tokens paired with refresh tokens that can be revoked individually, forcing re-authentication.
